@@ -70,3 +70,16 @@ passed frozen dependency installation, lint, tests and the offline demo. This
 supports the deterministic code paths exercised there. It does not demonstrate
 real Firebase inference, provider delivery, a deployed service or a published
 submission video. See the [submission checklist](SUBMISSION_CHECKLIST.md).
+
+
+## 28 November follow-up work
+
+Commit `daf340159dfd1add41248aeb0b710127b424b6c6` added explicit Nano initialization,
+language-based cloud routing, case-load isolation, supported model defaults and
+Docker verification. See `docs/REMEDIATION_2026-11-28.md` in the repository for
+same-commit test evidence. The subsequent authorization follow-up binds ADK run
+request identities to authenticated users and disables unused live WebSockets.
+Architecture generators and distributed assets now distinguish configuration
+checks from live provider execution. These are updates to the existing renamed
+project; they do not establish its original creation date. Live acceptance,
+credentials, deployment and video remain pending handoff.

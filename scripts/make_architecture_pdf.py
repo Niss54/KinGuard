@@ -9,7 +9,7 @@ some text. A judge opens it, cannot read the guard band, and moves on. PDF keeps
 the mermaid output as vectors, so the fifth band is legible at any zoom.
 
 Page two is the part a diagram cannot carry. It says which pillars are Google
-managed and the exact command that proves each one, and it lists what the system
+managed and which configuration checks still need live acceptance, and it lists what the system
 refuses to do. Both are claims a judge can check in under a minute, which is the
 whole argument this project makes about itself.
 
@@ -63,17 +63,17 @@ CHROME = _find_chrome() or ""
 # trust, which is the opposite of what this project is arguing.
 MANAGED = [
     ("Firebase AI Logic", ("Client-side hybrid inference (firebase/ai v13.4.0, "
-     "PREFER_ON_DEVICE): Gemini Nano on Chrome with Cloud Gemini 2.5 Flash fallback."),
-     "curl -s $URL/api/firebase-config"),
+     "English local initialization; other languages cloud): Gemini Nano on Chrome with Cloud Gemini 3.5 Flash Lite fallback."),
+     "Configuration only: /api/firebase-config; live inference pending"),
     ("Firebase App Check", ("reCAPTCHA Enterprise (and registered debug tokens) "
      "protecting client-side Hybrid AI inference calls."),
-     "Shown in /api/firebase-config & /app"),
+     "Configuration only; successful App Check exchange pending"),
     ("Cloud Run", ("Agent API, Twilio webhook, dashboard. A second service runs "
      "the headless browser: Chromium will not fit beside the API."),
      "gcloud run services list --region asia-south1"),
     ("Firestore", ("Case state and the hash-chained receipt ledger, single-table "
      "PK/SK."),
-     "curl -s $URL/api/cases/case-da1c2cb6db/verify"),
+     "Receipt verification works in memory too; confirm Firestore separately"),
     ("Cloud Scheduler", ("The recovery tick and the claims SLA tick. Cloud Run "
      "holds no timer, which is what makes the regulatory clocks real."),
      "gcloud scheduler jobs list --location asia-south1"),
@@ -81,11 +81,11 @@ MANAGED = [
      "gcloud pubsub topics list"),
     ("Cloud Storage", ("Photographs, booking screenshots, claim forms. Private, "
      "reached only through signed URLs that expire."),
-     "curl -o /dev/null -w '%{http_code}' $URL/api/parents/<id>   -> 401"),
+     "Live upload and private signed-URL acceptance pending"),
     ("Vertex AI", ("Gemini 3.5 Flash for the agent fleet, document vision, Tamil "
-     "transcription and translation. Gemini 2.5 Flash Lite for one question with "
+     "transcription and translation. Gemini 3.5 Flash Lite for one question with "
      "a two-letter answer."),
-     "curl -s $URL/api/healthz"),
+     "Health only: /api/healthz; live Vertex inference pending"),
     ("Agent Engine Memory Bank", ("The one store that outlives a case. Recall is "
      "an exact scope lookup, never a similarity search."),
      "KINGUARD_MEMORY_BANK_LIVE=... pytest -m memory_bank"),
@@ -196,7 +196,7 @@ def build_html() -> str:
   <div class="rule"></div>
   <div class="cols">
     <div>
-      <h2>Google-managed, and the command that proves it</h2>
+      <h2>Integration configuration and verification boundaries</h2>
       <p class="sub">A pillar with no check beside it is a pillar somebody has
       to take on trust. Set <code>$URL</code> to your deployed Cloud Run URL
       or <code>http://127.0.0.1:8080</code> locally.</p>
@@ -212,10 +212,11 @@ def build_html() -> str:
   <p class="foot"><b>Verification is public.</b>
   <code>GET /api/cases/&lt;id&gt;/verify</code> needs no credential, because it
   proves the record was not altered without revealing what it says. Everything
-  that returns content is credentialed. <b>1,279 tests</b>, none needing GCP or
-  a model. <b>Simulated:</b> the insurer’s adjudicator, and payments run on a
-  real Razorpay link in test mode. <b>Not simulated:</b> WhatsApp, the clinic
-  booking, the regulatory clocks, hospital locations, and the receipt chain.</p>
+  that returns content requires authorization. ADK live WebSockets are disabled.
+  <b>Offline regression suite:</b> dated results are in the remediation report.
+  <b>Provider execution pending:</b> WhatsApp, clinic booking, Firebase and payment
+  integrations require configured credentials and live acceptance. Insurer
+  adjudication is simulated; payment demonstrations use test mode.</p>
 </div>
 """
 

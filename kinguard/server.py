@@ -135,15 +135,40 @@ _PROTECTED_ADK_PREFIXES = ("/apps/", "/dev/", "/agent-identity/")
 _PROTECTED_ADK_EXACT = {"/run", "/run_sse", "/run_live", "/list-apps"}
 
 
+class _DisableLiveADK:
+    """The dashboard does not use ADK live streaming; fail closed for WebSockets."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "websocket":
+            await send({"type": "websocket.close", "code": 1008})
+            return
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(_DisableLiveADK)
+
+
 @app.middleware("http")
 async def _protect_adk_routes(request: Request, call_next):
-    path = request.url.path
+    path = request.url.path.rstrip("/")
     if request.method != "OPTIONS" and (
         path in _PROTECTED_ADK_EXACT
         or any(path.startswith(prefix) for prefix in _PROTECTED_ADK_PREFIXES)
     ):
         try:
             require_adk_session(request.headers.get("authorization"), path=path)
+            if path.rstrip("/") in {"/run", "/run_sse"}:
+                try:
+                    payload = await request.json()
+                except ValueError:
+                    return JSONResponse(status_code=400, content={"detail": "Invalid JSON"})
+                user_id = payload.get("user_id") if isinstance(payload, dict) else None
+                if not isinstance(user_id, str) or not user_id.strip():
+                    return JSONResponse(status_code=400, content={"detail": "user_id is required"})
+                require_adk_session(request.headers.get("authorization"), path=path, user_id=user_id)
         except HTTPException as exc:
             return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
     return await call_next(request)

@@ -273,7 +273,7 @@ def require_family_session(request: Request,
     return verify_family_session(request, authorization)
 
 
-def require_adk_session(authorization: str | None, path: str = "") -> str:
+def require_adk_session(authorization: str | None, path: str = "", *, user_id: str | None = None) -> str:
     """Authorize ADK session, artifact, memory, and agent-run routes."""
     if not authorization or not authorization.lower().startswith("bearer "):
         raise HTTPException(status_code=401, detail=UNAUTHENTICATED_DETAIL)
@@ -290,6 +290,8 @@ def require_adk_session(authorization: str | None, path: str = "") -> str:
 
     email = str(claims.get("email") or "").strip().lower()
     sub = str(claims.get("sub") or "").strip()
+    if user_id is not None and user_id not in {email, sub}:
+        raise HTTPException(status_code=403, detail=UNAUTHORISED_DETAIL)
     parts = [p for p in path.split("/") if p]
     if len(parts) >= 4 and parts[0] == "apps" and parts[2] == "users":
         target_user = parts[3].strip().lower()

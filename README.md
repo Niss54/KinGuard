@@ -774,7 +774,7 @@ Every mandatory requirement, and where it is actually load-bearing.
 | **Firebase AI Logic (`firebase/ai` v13.4.0)** | Client-side hybrid inference (`InferenceMode.PREFER_ON_DEVICE`, `GoogleAIBackend`) in `/app` and `/handoff/{token}`: runs local **Gemini Nano** on supported desktop Chrome (English) after deterministic client-side PII masking, with explicit cloud routing for mixed/Tamil/Hindi input and cloud fallback for English on non-Nano browsers. First English use initializes/downloads Nano from a click. See the judge guide. |
 | **Firebase App Check** | `ReCaptchaEnterpriseProvider` (production) and debug-token initialization (`CustomProvider` fallback when no reCAPTCHA site key is configured) protecting Firebase AI Logic cloud fallback requests. |
 | **Gemini 3.5 (Vertex AI)** | Multimodal reasoning over discharge summaries, lab reports, ECG images and prescriptions; policy-clause matching; and single-call transcription of inbound WhatsApp voice notes. Deployed default is `gemini-3.5-flash`, configurable via `KINGUARD_MODEL`. |
-| **Gemini 2.5 Flash Lite (Vertex AI)** | The one call that deliberately does *not* use `KINGUARD_MODEL`. It decides which language she actually writes in, so the next admission's first check-in is not in the language somebody chose for her on a form. A question with a two-letter answer, on a path that already owes her a reply inside fifteen seconds, is the wrong place to spend a frontier model. The answer is checked against a closed list of eight languages before it is believed. |
+| **Gemini 3.5 Flash Lite (Vertex AI)** | The one call that deliberately does *not* use `KINGUARD_MODEL`. It decides which language she actually writes in, so the next admission's first check-in is not in the language somebody chose for her on a form. A question with a two-letter answer, on a path that already owes her a reply inside fifteen seconds, is the wrong place to spend a frontier model. The answer is checked against a closed list of eight languages before it is believed. |
 | **Google ADK** | Five sub-agents with isolated tool scopes under one coordinator. |
 | **Cloud Run** | Hosts the agent API, the Twilio webhook, and the dashboard. |
 | **Firestore** | Case state and the hash-chained receipt ledger, single-table PK/SK. |
@@ -936,7 +936,7 @@ scripts/
   build_architecture_svg.py  the architecture diagram, hand-authored rather than laid out
   make_architecture_pdf.py   the two-page PDF, and the README's PNG, from that one SVG
   seed_breach.sh        an already-lapsed cashless clock, for demonstrating the breach
-tests/                  1,272 tests, no GCP or model access needed
+tests/                  offline regressions; dated results in docs/REMEDIATION_2026-11-28.md
 infra/deploy_cloud_run.sh
 infra/deploy_booker.sh
 infra/schedule_recovery_tick.sh  the two ticks Cloud Run cannot hold itself

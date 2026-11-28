@@ -99,7 +99,7 @@ def build() -> str:
                    "a 1-hour regulatory clock starts.", size=14, fill=MUTE, anchor="start"))
     p.append(label(60, 148, "Firebase AI Logic (PREFER_ON_DEVICE)  ·  Firebase App Check  ·  "
                    "5 agents on Google ADK  ·  Gemini on Vertex AI  ·  Cloud Run (template), asia-south1  ·  "
-                   "1,279 tests",
+                   "Offline regression suite",
                    size=12.5, fill=LINE, anchor="start"))
     p.append(f'<line x1="60" y1="172" x2="{W-60}" y2="172" stroke="{EDGE}" stroke-width="1"/>')
     p.append(label(60, 196, "FULL SYSTEM  ·  HYBRID CLIENT + CLOUD ARCHITECTURE", size=12,
@@ -115,7 +115,7 @@ def build() -> str:
     p.append(box(60, 216, 390, 142, num="", title="Firebase AI Logic  ·  Hybrid Client",
                  lines=["firebase/ai v13.4.0  ·  Firebase App Check",
                         "On-device Gemini Nano (PREFER_ON_DEVICE)",
-                        "Cloud Gemini 2.5 Flash fallback",
+                        "Cloud Gemini 3.5 Flash Lite fallback",
                         "intake normalise · PII mask · EN/TA/HI summary",
                         "*advisory only — never sets severity or advice"],
                  fill=PROOF_FILL, edge=TEAL_INK, weight=1.5))
@@ -139,7 +139,7 @@ def build() -> str:
     # ---- Gemini, left ----------------------------------------------------
     p.append(box(60, 452, 330, 108, num="", title="Gemini on Vertex AI",
                  lines=["3.5 Flash  ·  vision, Tamil, translation",
-                        "2.5 Flash Lite  ·  which language she writes in",
+                        "3.5 Flash Lite  ·  which language she writes in",
                         "*proposes, never decides"]))
     p.append(path("M 390 490 C 500 490 560 470 640 458", dash="5 5"))
     p.append(label(520, 478, "asks", size=12))
