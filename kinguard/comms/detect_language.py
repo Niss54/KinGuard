@@ -58,7 +58,7 @@ LANGUAGES: dict[str, str] = {
 }
 
 SAMPLE_LIMIT = 240
-TIMEOUT_SECONDS = 8
+TIMEOUT_SECONDS = 10
 
 _CODE = re.compile(r"^[a-z]{2}$")
 
