@@ -74,7 +74,7 @@ BILINGUAL_HEADING = "தமிழில்:"
 # double-sent — is strictly worse than an English one that arrives instantly.
 # So the emergency lane gives translation a few seconds of grace and then goes
 # without it. It will usually go without it, and that is the correct outcome.
-URGENT_TIMEOUT_SECONDS = 8
+URGENT_TIMEOUT_SECONDS = 10
 
 # UNHURRIED is for everything with nothing waiting on it: the recovery tick, and
 # the bill and document replies that already run after the response. Here the
