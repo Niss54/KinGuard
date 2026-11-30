@@ -430,6 +430,7 @@ const S = { caseId:null, parentId:null, token:null, trail:null, brief:null,
               intakeText:"", intakeBusy:false, intakeNorm:null, intakeErr:null, intakeSubmitted:null,
               explainBusy:false, explainOut:null, explainErr:null, explainScope:null,
               explainLang:"en", explainSource:null,
+              ttsSpeaking:false, ttsScope:null,
               uploadBusy:false, uploadMsg:null, uploadOk:false, uploadPrecheck:null,
             },
             _loadedCaseId:null,
@@ -2349,6 +2350,7 @@ function resetCaseScopedState(clearParent = true){
   S.hybrid.intakeErr = null;
   S.hybrid.intakeSubmitted = null;
   S.hybrid.explainRequestId = (S.hybrid.explainRequestId || 0) + 1;
+  if(typeof stopExplainSpeak === "function") stopExplainSpeak();
   if(clearParent) S.parentId = null;
   S.trail = null; S.brief = null; S.record = null; S.verify = null;
   S.wellbeing = null; S.careCircle = null; S.recovery = null;
@@ -2818,9 +2820,14 @@ function vHybridExplainCard(scope){
     ${h.explainErr && h.explainScope===scope?`<p class="mute" style="margin-top:10px;color:var(--red-ink)">${esc(h.explainErr)}</p>`:""}
     ${active?`<div class="hyb-out">
       <div style="white-space:pre-wrap">${esc(h.explainOut)}</div>
-      <p class="mute" style="margin-top:8px;font-size:12px">
-        Generated from the recorded fields shown below. ${sourceBadge(h.explainSource)} Not clinical advice.
-      </p>
+      <div class="hyb-bar" style="margin:10px 0 0">
+        <p class="mute" style="margin:0;font-size:12px">
+          Generated from the recorded fields shown below. ${sourceBadge(h.explainSource)} Not clinical advice.
+        </p>
+        <button type="button" class="btn ghost" style="min-height:34px;padding:5px 12px;font-size:12.5px"
+          onclick="toggleExplainSpeak('${esc(scope)}')">
+          ${h.ttsSpeaking && h.ttsScope===scope ? "⏹ Stop reading" : "🔊 Listen"}</button>
+      </div>
     </div>`:""}
   </div>`;
 }
@@ -2834,6 +2841,7 @@ async function runHybridExplain(scope, lang){
   h.explainLang = lang;
   h.explainErr = null;
   h.explainOut = null;
+  if(typeof stopExplainSpeak === "function") stopExplainSpeak();
   if(!h.ready || !h.model){
     h.explainErr = h.reason;
     render();
@@ -2937,6 +2945,76 @@ async function runDocUpload(){
   }finally{
     if(current()){ h.uploadBusy = false; render(); }
   }
+}
+
+const SPEECH_LANG_MAP = { en:"en-IN", ta:"ta-IN", hi:"hi-IN" };
+let _activeUtterance = null;
+
+function stopExplainSpeak(){
+  _activeUtterance = null;
+  try{
+    if(typeof window !== "undefined" && window.speechSynthesis &&
+       (window.speechSynthesis.speaking || window.speechSynthesis.pending))
+      window.speechSynthesis.cancel();
+  }catch{ /* ignore */ }
+  S.hybrid.ttsSpeaking = false;
+  S.hybrid.ttsScope = null;
+}
+
+function toggleExplainSpeak(scope){
+  const h = S.hybrid;
+  if(typeof window === "undefined" || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined"){
+    h.explainErr = "Read-aloud (speechSynthesis) is not supported in this browser.";
+    render();
+    return;
+  }
+  if(h.ttsSpeaking && h.ttsScope === scope){
+    stopExplainSpeak();
+    render();
+    return;
+  }
+  if(h.explainScope !== scope || !h.explainOut) return;
+  const ctx = requestContext();
+  const cleanText = String(h.explainOut).replace(/[*_`#]/g, "").replace(/\s+/g, " ").trim();
+  if(!cleanText) return;
+
+  stopExplainSpeak();
+  const targetLang = SPEECH_LANG_MAP[h.explainLang] || "en-IN";
+  const prefix = (h.explainLang || "en").toLowerCase();
+  const utter = new SpeechSynthesisUtterance(cleanText);
+  utter.lang = targetLang;
+  try{
+    const voices = window.speechSynthesis.getVoices?.() || [];
+    const match = voices.find(v => (v.lang || "").toLowerCase() === targetLang.toLowerCase())
+      || voices.find(v => (v.lang || "").toLowerCase().startsWith(prefix));
+    if(match) utter.voice = match;
+  }catch{ /* default voice */ }
+
+  _activeUtterance = utter;
+  h.ttsSpeaking = true;
+  h.ttsScope = scope;
+  utter.onend = () => {
+    if(_activeUtterance !== utter) return;
+    _activeUtterance = null;
+    if(!contextIsCurrent(ctx)) return;
+    h.ttsSpeaking = false;
+    h.ttsScope = null;
+    render();
+  };
+  utter.onerror = event => {
+    if(_activeUtterance !== utter) return;
+    _activeUtterance = null;
+    if(!contextIsCurrent(ctx)) return;
+    h.ttsSpeaking = false;
+    h.ttsScope = null;
+    const err = event?.error || "";
+    if(err && err !== "canceled" && err !== "interrupted")
+      h.explainErr = `Read-aloud could not play (${err}).`;
+    render();
+  };
+  try{ window.speechSynthesis.resume?.(); }catch{ /* ignore */ }
+  window.speechSynthesis.speak(utter);
+  render();
 }
 
 initHybridAI();

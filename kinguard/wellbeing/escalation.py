@@ -157,6 +157,7 @@ def read(text: str) -> Reading:
         response = client.models.generate_content(
             model=settings().model,
             contents=_PROMPT.format(text=text),
+            config={"http_options": {"timeout": 15_000}},
         )
         raw = (response.text or "").strip()
         # Models like to wrap JSON in a fence whatever the instruction says.

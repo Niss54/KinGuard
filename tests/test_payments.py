@@ -2289,6 +2289,37 @@ def _with_a_contact(parent_id):
         consent_purposes=["billing_updates", "status_updates", "outbound_notify"])
 
 
+def test_provider_network_error_returns_clean_failure(monkeypatch):
+    """A transient TLS/network drop must return ProviderResult(ok=False), not raise."""
+    import urllib.error
+
+    from kinguard.payments import providers
+
+    monkeypatch.setenv("RAZORPAY_KEY_ID", "rzp_test_unit")
+    monkeypatch.setenv("RAZORPAY_KEY_SECRET", "secret")
+    monkeypatch.setenv("RAZORPAYX_KEY_ID", "rzp_test_xunit")
+    monkeypatch.setenv("RAZORPAYX_KEY_SECRET", "xsecret")
+    monkeypatch.setenv("RAZORPAYX_ACCOUNT_NUMBER", "1234567890")
+
+    def reset_tls(*_args, **_kwargs):
+        raise urllib.error.URLError(ConnectionResetError(54, "Connection reset by peer"))
+
+    monkeypatch.setattr("urllib.request.urlopen", reset_tls)
+
+    order = providers.create_order(
+        payment_id="pay-net-1", amount_inr=100, payee_label="Hospital", bill_id="bill-1",
+    )
+    assert not order.ok
+    assert "network error" in order.detail
+
+    payout = providers.create_payout(
+        payment_id="pay-net-2", amount_inr=100, payee_vpa="hospital@upi",
+        payee_label="Hospital", bill_id="bill-1",
+    )
+    assert not payout.ok
+    assert "network error" in payout.detail
+
+
 def _stub_payment(parent_id, case_id):
     from datetime import UTC, datetime
 

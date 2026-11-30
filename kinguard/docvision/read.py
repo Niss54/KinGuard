@@ -158,6 +158,7 @@ def _call_model(image: bytes, mime_type: str) -> str:
     response = client.models.generate_content(
         model=settings().model,
         contents=[types.Part.from_bytes(data=image, mime_type=mime_type), _PROMPT],
+        config={"http_options": {"timeout": 25_000}},
     )
     return (response.text or "").strip()
 
