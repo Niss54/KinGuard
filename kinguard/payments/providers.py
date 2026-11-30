@@ -60,11 +60,10 @@ def _auth_header() -> str:
     return "Basic " + base64.b64encode(pair.encode()).decode()
 
 
-def _post(path: str, payload: dict) -> tuple[int, dict]:
+def _post_json(url: str, payload: dict, headers: dict[str, str]) -> tuple[int, dict]:
+    """POST JSON to a Razorpay API endpoint, turning HTTP or network failures into errors."""
     request = urllib.request.Request(
-        f"{API}{path}", data=json.dumps(payload).encode(),
-        headers={"Content-Type": "application/json",
-                 "Authorization": _auth_header()},
+        url, data=json.dumps(payload).encode(), headers=headers,
     )
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
@@ -74,6 +73,16 @@ def _post(path: str, payload: dict) -> tuple[int, dict]:
             return error.code, json.load(error)
         except Exception:  # noqa: BLE001 - a non-JSON error body is still an error
             return error.code, {"error": {"description": error.reason}}
+    except (urllib.error.URLError, OSError, TimeoutError) as error:
+        return 0, {"error": {"description": f"network error: {type(error).__name__}: {error}"}}
+
+
+def _post(path: str, payload: dict) -> tuple[int, dict]:
+    return _post_json(
+        f"{API}{path}",
+        payload,
+        {"Content-Type": "application/json", "Authorization": _auth_header()},
+    )
 
 
 def create_order(*, payment_id: str, amount_inr: int, payee_label: str,
@@ -208,16 +217,7 @@ def _x_post(path: str, payload: dict, idempotency_key: str = "") -> tuple[int, d
         # request cannot pay a hospital twice.
         headers["X-Payout-Idempotency"] = idempotency_key
 
-    request = urllib.request.Request(
-        f"{XAPI}{path}", data=json.dumps(payload).encode(), headers=headers)
-    try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
-            return response.status, json.load(response)
-    except urllib.error.HTTPError as error:
-        try:
-            return error.code, json.load(error)
-        except Exception:  # noqa: BLE001 - a non-JSON error body is still an error
-            return error.code, {"error": {"description": error.reason}}
+    return _post_json(f"{XAPI}{path}", payload, headers)
 
 
 def _narration(bill_id: str) -> str:
