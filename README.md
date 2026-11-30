@@ -15,7 +15,7 @@ KinGuard preserves a strict architectural boundary — *"Guardrails that matter 
 3. **Bedside Clinician Order Extraction (`/handoff/{token}`):** Clinicians can type a quick bedside note and extract structured test orders (`orders_test`, `mobility`) via Firebase AI Logic (`PREFER_ON_DEVICE` desktop Chrome Nano or App-Check-protected Cloud Gemini fallback on mobile/other browsers) before explicit human confirmation onto the provenance chain.
 4. **Web Document & Bill Ingestion (`POST /api/cases/{case_id}/documents/ingest`):** Credentialed family photo upload from `/app` feeding the private GCS + Ed25519 receipt chain.
 
----
+
 
 ## Submission status
 
@@ -58,7 +58,7 @@ curl -s $URL/api/cases/$CASE/verify | jq
 **Local Dashboard:** `http://127.0.0.1:8080/app` ·
 **Health:** `http://127.0.0.1:8080/api/healthz`
 
----
+
 
 ### Architecture at a glance
 
@@ -112,7 +112,7 @@ NRI Care Program — answers it with a human coordinator. KinGuard answers it wi
 an agentic decision layer that knows the parent's history, the local hospital
 landscape, and the insurance policy, and acts within minutes.
 
----
+
 
 ## What is real, and what is not
 
